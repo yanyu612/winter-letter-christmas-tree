@@ -12,6 +12,7 @@
   const revealTitle = document.querySelector("#reveal-heading");
   const openButton = document.querySelector(".open-gift");
   const hotspot = document.querySelector(".gift-hotspot");
+  const stage = document.querySelector(".stage");
   const toggle = document.querySelector(".motion-toggle");
   const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
   const scene = ChristmasScene.Scene(document.querySelector("canvas"), hotspot);
@@ -55,16 +56,17 @@
     event.preventDefault();
     if (phase !== "entry") return;
     const initials = input.value.trim().normalize("NFKC").toUpperCase();
-    const symbols = segmenter ? segmenter.segment(initials) : initials.replace(/\p{M}/gu, "");
-    const length = Array.from(symbols).length;
-    if (length < 1 || length > 8 || !/^(?:[\p{L}\p{N}]\p{M}*)+$/u.test(initials)) {
+    const symbols = segmenter
+      ? Array.from(segmenter.segment(initials), ({segment}) => segment)
+      : initials.match(/[\p{L}\p{N}]\p{M}*/gu) || [];
+    if (symbols.length < 1 || symbols.length > 8 || !/^(?:[\p{L}\p{N}]\p{M}*)+$/u.test(initials)) {
       input.setAttribute("aria-invalid", "true");
       hint.textContent = "请输入 1–8 个字母、数字或汉字，例如 WX。";
       input.focus();
       return;
     }
     clearHint();
-    style = scene.gift(initials);
+    style = scene.gift(initials, symbols);
     for (const name of document.querySelectorAll(".recipient")) name.textContent = initials;
     formButton.disabled = true;
     input.readOnly = true;
@@ -81,14 +83,21 @@
   });
 
   function openGift() {
-    if (phase !== "ready") return;
+    if (phase !== "ready" && phase !== "revealed") return;
+    if (phase === "revealed") {
+      reveal.hidden = true;
+      ready.hidden = false;
+      stage.setAttribute("aria-label", "圣诞礼物场景");
+      document.querySelector("#ready-heading").focus({preventScroll: true});
+    }
     hotspot.hidden = true;
     openButton.disabled = true;
     status.textContent = "礼盒打开了，专属圣诞树正在亮起。";
     phaseIs("opening");
-    afterMotion(2280, () => {
+    afterMotion(2420, () => {
       ready.hidden = true;
       revealTitle.textContent = style.name;
+      stage.setAttribute("aria-label", document.querySelector(".signature .recipient").textContent + " 组成的圣诞树 · " + style.name);
       document.querySelector(".reveal-caption").textContent = style.caption;
       wrapper.style.setProperty("--accent", style.light);
       reveal.hidden = false;
@@ -107,6 +116,7 @@
     openButton.disabled = false;
     input.readOnly = false;
     wrapper.style.removeProperty("--accent");
+    stage.setAttribute("aria-label", "圣诞礼物场景");
     document.querySelector(".step-entry").hidden = false;
     phaseIs("entry");
     input.focus({preventScroll: true});
@@ -116,6 +126,7 @@
   input.addEventListener("input", clearHint);
   openButton.addEventListener("click", openGift);
   hotspot.addEventListener("click", openGift);
+  document.querySelector(".replay").addEventListener("click", openGift);
   document.querySelectorAll(".reset").forEach((button) => button.addEventListener("click", reset));
   toggle.addEventListener("click", () => setMotion(!paused));
   motionPreference.addEventListener("change", (event) => setMotion(event.matches));

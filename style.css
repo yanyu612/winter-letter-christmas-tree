@@ -68,6 +68,7 @@ h1 {
 h1 span, h1 em { display: inline-block; }
 h1 em { color: var(--accent, var(--gold)); font-style: normal; }
 h1:focus { outline: 0; }
+.step-revealed h1 { color: var(--accent); }
 .intro {
   color: var(--muted);
   margin: clamp(19px, 2.5vw, 35px) 0 clamp(24px, 3.2vw, 44px);

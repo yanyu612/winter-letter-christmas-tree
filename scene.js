@@ -3,11 +3,11 @@
 const ChristmasScene = (() => {
   const TAU = Math.PI * 2;
   const palettes = [
-    {name: "莓红烛光", caption: "红莓藏在枝间，金色光带一圈圈亮起来。", bg: ["#25080e", "#571b2c", "#1f0913"], light: "#ffa3a7", dust: ["#ff425f", "#fd798d", "#ffbc8c", "#ffe8c0"], ribbon: "#ffc98b", turns: 3.1, tier: 7, wind: 1, ornament: "diamond"},
-    {name: "蜜糖炉火", caption: "像冬夜的炉火，暖金色的星屑慢慢落下。", bg: ["#241109", "#603719", "#1d0d0d"], light: "#ffd48e", dust: ["#de762d", "#f1ad53", "#ffce7f", "#fff0bf"], ribbon: "#ffdda2", turns: 2.35, tier: 5, wind: .62, ornament: "globe"},
-    {name: "银蓝极光", caption: "一条银蓝色的光带绕过枝头，像极光落进冬夜。", bg: ["#080f24", "#163d56", "#0a142a"], light: "#a7e8ff", dust: ["#4a9aff", "#71bbf8", "#b4ecff", "#edf6ff"], ribbon: "#c8f7ff", turns: 4.85, tier: 9, wind: 1.5, ornament: "star"},
-    {name: "松林微光", caption: "一点旧金色，悬在深绿的松枝之间。", bg: ["#071713", "#204d34", "#061810"], light: "#c5ecaa", dust: ["#378660", "#63bf89", "#b5e78d", "#ffe3a1"], ribbon: "#f3e2a1", turns: 3.75, tier: 6, wind: .82, ornament: "diamond"},
-    {name: "紫罗兰雪夜", caption: "一场淡紫色的雪落下来，树梢亮起玫瑰色的星。", bg: ["#160b29", "#49285c", "#160b23"], light: "#e5baff", dust: ["#9163ec", "#cc8cf3", "#ecabda", "#fae9ff"], ribbon: "#ffcdec", turns: 4.1, tier: 8, wind: 1.14, ornament: "star"},
+    {name: "莓红烛光", caption: "红莓藏在枝间，金色光带一圈圈亮起来。", bg: ["#25080e", "#571b2c", "#1f0913"], light: "#ffa3a7", dust: ["#ff425f", "#fd798d", "#ffbc8c", "#ffe8c0"], accents: ["#ffc965", "#ff8ec6", "#ff7468"], ribbon: "#ffc98b", turns: 3.1, tier: 7, wind: 1},
+    {name: "蜜糖炉火", caption: "暖金色的枝梢里，橘红和浅粉像炉火一样闪。", bg: ["#241109", "#603719", "#1d0d0d"], light: "#ffd48e", dust: ["#de762d", "#f1ad53", "#ffce7f", "#fff0bf"], accents: ["#ff8b6f", "#ffb477", "#ffc5dd"], ribbon: "#ffdda2", turns: 2.35, tier: 5, wind: .62},
+    {name: "银蓝极光", caption: "银蓝枝梢上，淡紫和金色的光一闪一闪。", bg: ["#080f24", "#163d56", "#0a142a"], light: "#a7e8ff", dust: ["#4a9aff", "#71bbf8", "#b4ecff", "#edf6ff"], accents: ["#eeb2ff", "#ffda92", "#68ebfb"], ribbon: "#c8f7ff", turns: 4.85, tier: 9, wind: 1.5},
+    {name: "松林微光", caption: "旧金和浅珊瑚红悬在深绿的松枝之间。", bg: ["#071713", "#204d34", "#061810"], light: "#c5ecaa", dust: ["#378660", "#63bf89", "#b5e78d", "#ffe3a1"], accents: ["#ffcc87", "#fca3b7", "#80fdd4"], ribbon: "#f3e2a1", turns: 3.75, tier: 6, wind: .82},
+    {name: "紫罗兰雪夜", caption: "一场淡紫色的雪落下来，树梢亮起玫瑰色的星。", bg: ["#160b29", "#49285c", "#160b23"], light: "#e5baff", dust: ["#9163ec", "#cc8cf3", "#ecabda", "#fae9ff"], accents: ["#8edaff", "#fbb789", "#ff88d4"], ribbon: "#ffcdec", turns: 4.1, tier: 8, wind: 1.14},
   ];
   const waiting = {
     bg: ["#230b17", "#602735", "#1b0a15"],
@@ -50,11 +50,11 @@ const ChristmasScene = (() => {
       tilt: (random() - .5) * .16,
       turns: style.turns + random() * .7,
       direction: random() > .5 ? 1 : -1,
-      points: Array.from({length: 2340}, () => ({
+      points: Array.from({length: 2190}, () => ({
         level: random() ** .83,
         angle: random() * TAU,
         radius: .22 + Math.sqrt(random()) * .81,
-        size: .55 + (random() ** 3) * 2.3,
+        size: .68 + (random() ** 2) * 2.3,
         delay: random(),
         color: Math.floor(random() * style.dust.length),
       })),
@@ -128,6 +128,43 @@ const ChristmasScene = (() => {
     }
   }
 
+  function paintAurora(ctx, width, height, theme) {
+    const span = Math.min(width, height);
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    for (let band = 0; band < 4; band++) {
+      const rise = height * (.18 + band * .052);
+      const ribbon = ctx.createLinearGradient(0, rise - height * .17, 0, rise + height * .23);
+      ribbon.addColorStop(0, theme.light + "00");
+      ribbon.addColorStop(.45, theme.dust[band] + "13");
+      ribbon.addColorStop(.68, theme.dust[2] + "23");
+      ribbon.addColorStop(1, theme.light + "00");
+      ctx.fillStyle = ribbon;
+      ctx.beginPath();
+      for (let point = 0; point <= 90; point++) {
+        const x = (point / 90) * width;
+        const bend = Math.sin(x / width * 6 + band * .47) * height * .097;
+        ctx.lineTo(x, rise + bend + Math.cos(point * .45) * span * .019);
+      }
+      ctx.lineTo(width, 0);
+      ctx.lineTo(0, 0);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const glitter = randomSource(6812);
+    for (let dot = 0; dot < 470; dot++) {
+      const y = glitter();
+      const x = glitter();
+      const size = glitter() ** 4 * 1.4 + .3;
+      ctx.globalAlpha = glitter() ** 2 * .55;
+      ctx.fillStyle = theme.dust[2 + dot % 2];
+      ctx.fillRect(x * width, y * height * .93, size, size);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function paintBackground(ctx, width, height, theme, frame) {
     const shade = ctx.createLinearGradient(0, 0, width * .3, height);
     [theme.bg[0], theme.bg[1], theme.bg[2]].forEach((color, i) => shade.addColorStop([0, .58, 1][i], color));
@@ -152,7 +189,10 @@ const ChristmasScene = (() => {
       ctx.fillRect(width * (.04 + random() * .92), height * (.04 + random() * .91), size, size);
     }
     ctx.globalAlpha = 1;
-    if (!frame) return;
+    if (!frame) {
+      paintAurora(ctx, width, height, theme);
+      return;
+    }
 
     const span = Math.min(width, height);
     ctx.save();
@@ -330,22 +370,26 @@ const ChristmasScene = (() => {
     ctx.restore();
   }
 
-  function signatureDots(initials) {
-    const ctx = surface(700, 135);
-    ctx.font = '700 100px Georgia, "Microsoft YaHei", serif';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(initials, 350, 75, 620);
-    const {data} = ctx.getImageData(0, 0, 700, 135);
-    const random = randomSource(hash(initials));
-    const dots = [];
-    for (let y = 2; y < 135; y += 4) {
-      for (let x = 2; x < 700; x += 4) {
-        const opacity = data[(y * 700 + x) * 4 + 3] / 255;
-        if (opacity > .47) dots.push([x - 350 + random() * 1.4, y - 68 + random() * 1.4, opacity]);
-      }
-    }
-    return dots;
+  function buildGlyphs(symbols, style) {
+    const glyphSet = (color) => symbols.map((symbol) => {
+      const sprite = surface(52, 52);
+      sprite.font = '800 41px Consolas, "Microsoft YaHei", monospace';
+      sprite.textAlign = "center";
+      sprite.textBaseline = "middle";
+      sprite.shadowColor = color;
+      sprite.shadowBlur = 3.5;
+      sprite.fillStyle = color;
+      sprite.fillText(symbol, 26, 27, 44);
+      return sprite.canvas;
+    });
+    const gleams = [style.dust[3], ...style.accents].map((color) => {
+      const sprite = surface(68, 68);
+      glow(sprite, 34, 34, 32, 32, color, .52);
+      star(sprite, 34, 34, 23, color);
+      star(sprite, 34, 34, 10, "#fffbe9");
+      return sprite.canvas;
+    });
+    return {body: style.dust.map(glyphSet), accents: style.accents.map(glyphSet), gleams};
   }
 
   function Scene(canvas, hotspot) {
@@ -361,6 +405,8 @@ const ChristmasScene = (() => {
     let started = performance.now();
     let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
+    let motionEpoch = started;
+    let pausedAt = paused ? started : 0;
 
     function readyScene() {
       base = surface(Math.round(width), Math.round(height));
@@ -392,10 +438,10 @@ const ChristmasScene = (() => {
       requestFrame();
     }
 
-    function gift(initialsValue) {
+    function gift(initialsValue, symbols) {
       initials = initialsValue;
       details = treeFor(initials);
-      letters = signatureDots(initials);
+      letters = buildGlyphs(symbols, details.style);
       if (width) readyScene();
       return details.style;
     }
@@ -407,6 +453,10 @@ const ChristmasScene = (() => {
     }
 
     function setPaused(value) {
+      if (value === paused) return;
+      const now = performance.now();
+      if (value) pausedAt = now;
+      else motionEpoch += now - pausedAt;
       paused = value;
       requestFrame();
     }
@@ -459,124 +509,271 @@ const ChristmasScene = (() => {
       ctx.globalAlpha = 1;
     }
 
-    function drawTree(age, clock) {
-      const {style, points, ornaments, direction, turns, tilt, width: widthFactor} = details;
-      const size = Math.min(height * .65, width * .98);
-      const radius = size * .448 * widthFactor;
-      const xCenter = width * .5;
-      const baseY = height * .766;
-      const top = baseY - size;
-      const speed = clock * .38 * direction;
-      const bloom = arrive((age - .23) / 1.9);
-      const sourceY = height * .513;
-      const camber = (level) => xCenter + Math.sin(level * 2.6) * tilt * radius;
-      const edge = (level) => radius * level ** .94 * (1 - .11 * (1 + Math.sin(level * TAU * style.tier)));
-      if (!bloom) return;
+    function drawShockwave(age, geometry, style) {
+      if (age < .12 || age > 1.62) return;
+      const {center, source, size, radius, baseY} = geometry;
+      const release = (age - .12) / 1.5;
+      const progress = arrive(release);
+      const fade = (1 - release) ** 2;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      glow(ctx, center, source, radius * (.51 + progress * 1.32), size * (.1 + progress * .27), style.dust[1], fade * .51);
+      const beam = ctx.createLinearGradient(0, source - size * .75, 0, source + 5);
+      beam.addColorStop(0, style.light + "00");
+      beam.addColorStop(.68, style.light + "37");
+      beam.addColorStop(1, style.dust[3] + "bb");
+      ctx.globalAlpha = fade * .68;
+      const half = radius * (.1 + .23 * progress);
+      polygon(ctx, beam, [center - half, source - size * .72], [center + half, source - size * .72], [center + half * .18, source + 2], [center - half * .13, source + 2]);
 
-      glow(ctx, xCenter, baseY - size * .36, radius * 1.6, size * .58, style.dust[0], bloom * .19);
-      glow(ctx, xCenter, baseY + 4, radius * 1.25, size * .13, style.light, bloom * .34);
-      ctx.lineWidth = 1;
-      for (let ring = 1; ring <= 4; ring++) {
-        const r = radius * (.64 + ring * .19);
-        ctx.globalAlpha = bloom * (.25 - ring * .043);
-        ctx.strokeStyle = style.light;
+      for (let ring = 0; ring < 3; ring++) {
+        const advance = arrive(release - ring * .105);
+        if (!advance) continue;
+        const spread = 2 + radius * advance * 1.53;
+        ctx.strokeStyle = style.ribbon;
+        ctx.lineWidth = 1.8 - ring * .46;
+        ctx.globalAlpha = fade * (.65 - ring * .1);
         ctx.beginPath();
-        ctx.ellipse(xCenter, baseY + 9, r, r * .155, -.02, 0, TAU);
+        ctx.ellipse(center, mix(source + 2, baseY, progress), spread, spread * (.12 + ring * .022), 0, 0, TAU);
         ctx.stroke();
       }
+      ctx.restore();
+    }
 
-      let fill = -1;
-      for (const p of points) {
-        const t = arrive((age - .26 - p.delay * .53) / (1.06 + p.level * .48));
-        if (!t) continue;
-        const angle = p.angle + speed + (1 - t) * 4.6 * direction;
-        const depth = (Math.sin(angle) + 1) * .5;
-        const spread = edge(p.level) * p.radius;
-        const x = mix(xCenter, camber(p.level) + Math.cos(angle) * spread, t);
-        const y = mix(sourceY, top + p.level * size + Math.sin(angle) * spread * .19, t);
-        const dot = p.size * (.72 + depth * .42) * Math.min(1.27, size / 370 + .14);
-        if (fill !== p.color) {
-          ctx.fillStyle = style.dust[p.color];
-          fill = p.color;
+    function drawFlyingGlyphs(age, geometry, style, points) {
+      if (age < .13 || age > 1.69) return;
+      const {center, source, size, radius} = geometry;
+      const count = letters.body[0].length;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 45; i++) {
+        const p = points[i];
+        const progress = (age - .13 - p.delay * .38) / (.82 + p.radius * .26);
+        if (progress <= 0 || progress >= 1) continue;
+        const reach = arrive(progress);
+        const turn = p.angle + reach * 5.35;
+        const travel = Math.sin(reach * Math.PI * .84) * radius * (.4 + p.radius * .71);
+        const x = center + Math.cos(turn) * travel;
+        const y = source - reach * size * (.31 + .65 * p.level) + Math.sin(turn) * travel * .19;
+        const dot = Math.min(27, size * .051) * (.5 + p.delay * .76) * (1 - progress * .23);
+        ctx.strokeStyle = style.light;
+        ctx.lineWidth = 1.15;
+        ctx.globalAlpha = Math.sin(progress * Math.PI) * .34;
+        ctx.beginPath();
+        ctx.moveTo(x - Math.cos(turn) * 4, y + dot * 1.6);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.globalAlpha = Math.sin(progress * Math.PI) * .99;
+        ctx.drawImage(letters.body[3][i % count], x - dot / 2, y - dot / 2, dot, dot);
+      }
+      ctx.restore();
+    }
+
+    function drawFloor(geometry, style, bloom) {
+      const {center, radius, size, baseY} = geometry;
+      const ground = baseY + size * .052;
+      glow(ctx, center, ground, radius * 1.48, size * .132, style.dust[1], bloom * .28);
+      ctx.lineWidth = .7;
+      ctx.strokeStyle = style.light;
+      for (let ring = 0; ring < 3; ring++) {
+        const spread = radius * (.68 + ring * .28);
+        ctx.globalAlpha = bloom * (.18 - ring * .034);
+        ctx.beginPath();
+        ctx.ellipse(center, ground, spread, spread * .151, 0, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawLetterBase(geometry, age, clock, front) {
+      const rise = smooth((age - 1.21) / 1.01);
+      if (!rise) return;
+      const {center, radius, baseY, size} = geometry;
+      const ground = baseY + size * .051;
+      const count = letters.body[0].length;
+      for (let ring = 0; ring < 2; ring++) {
+        const spread = radius * (.78 + ring * .38);
+        const groups = Math.max(4, Math.min(13, Math.round(spread * TAU / (13 * count + 11))));
+        const turn = TAU / groups;
+        const step = turn / (count + 1.8);
+        const orbit = clock * (ring ? .17 : .23) + ring * .72 + .85;
+        const spriteSize = Math.min(24, Math.max(13, size * .057)) * (ring ? 1 : .83);
+        for (let group = 0; group < groups; group++) {
+          for (let symbol = 0; symbol < count; symbol++) {
+            const angle = orbit - group * turn - symbol * step;
+            const depth = Math.sin(angle);
+            if ((depth >= 0) !== front) continue;
+            const x = center + Math.cos(angle) * spread * rise;
+            const y = ground + depth * spread * .183 - (1 - rise) * size * .09;
+            const pulse = .75 + Math.sin(clock * 1.73 + group * 1.24) * .21;
+            const dim = front ? .68 + depth * .31 : .21 + (1 + depth) * .22;
+            const colored = (group + ring) % 3 === 0;
+            const texture = colored ? letters.accents[(group + symbol) % letters.accents.length] : letters.body[3];
+            const glyph = spriteSize * (.75 + (depth + 1) * .15);
+            ctx.globalAlpha = rise * dim * pulse;
+            ctx.drawImage(texture[symbol], x - glyph / 2, y - glyph / 2, glyph, glyph);
+          }
         }
-        ctx.globalAlpha = Math.min(.99, (.19 + depth * .55 + p.delay * .29) * t);
-        ctx.fillRect(x - dot / 2, y - dot / 2, dot, dot);
       }
+      ctx.globalAlpha = 1;
+    }
 
-      const ribbonProgress = smooth((age - .66) / 1.45);
-      if (ribbonProgress > 0) {
-        const segments = Math.ceil(172 * ribbonProgress);
-        ctx.lineCap = "round";
-        for (let i = 1; i <= segments; i++) {
-          const ratio = i / 172;
-          const level = .045 + ratio * .95;
-          const previous = level - .95 / 172;
-          const phase = (turns * ratio * TAU + speed) * direction;
-          const prior = phase - turns * TAU / 172 * direction;
-          const spread = radius * (level ** .92) * 1.02;
-          const prevSpread = radius * (previous ** .92) * 1.02;
-          const intensity = (Math.sin(phase) + 1) / 2;
-          ctx.beginPath();
-          ctx.moveTo(camber(previous) + Math.cos(prior) * prevSpread, top + previous * size + Math.sin(prior) * prevSpread * .22);
-          ctx.lineTo(camber(level) + Math.cos(phase) * spread, top + level * size + Math.sin(phase) * spread * .22);
-          ctx.strokeStyle = style.ribbon;
-          ctx.globalAlpha = (.13 + intensity * .45) * bloom;
-          ctx.lineWidth = 2.35;
-          ctx.stroke();
-          ctx.globalAlpha = (.24 + intensity * .73) * bloom;
-          ctx.lineWidth = .83;
-          ctx.stroke();
-        }
+    function drawRibbons(geometry, details, age, rotation, camber) {
+      const {style, direction, turns} = details;
+      const {radius, size, top} = geometry;
+      const reveal = smooth((age - .65) / 1.72);
+      if (!reveal) return;
+      ctx.lineCap = "round";
+      const resolution = 196;
+      const count = Math.ceil(resolution * reveal);
+      for (let i = 1; i <= count; i++) {
+        const progress = i / resolution;
+        const earlier = (i - 1) / resolution;
+        const level = .03 + progress * .955;
+        const prevLevel = .03 + earlier * .955;
+        const spread = radius * level ** .88;
+        const prevSpread = radius * prevLevel ** .88;
+        const phase = turns * TAU * progress * direction + rotation;
+        const prior = turns * TAU * earlier * direction + rotation;
+        const depth = Math.sin(phase);
+        const y = top + level * size + depth * spread * .21;
+        ctx.beginPath();
+        ctx.moveTo(camber(prevLevel) + Math.cos(prior) * prevSpread, top + prevLevel * size + Math.sin(prior) * prevSpread * .21);
+        ctx.lineTo(camber(level) + Math.cos(phase) * spread, y);
+        ctx.strokeStyle = style.ribbon;
+        ctx.globalAlpha = (.06 + (depth + 1) * .061) * reveal;
+        ctx.lineWidth = 3.25;
+        ctx.stroke();
+        ctx.globalAlpha = (.13 + (depth + 1) * .21) * reveal;
+        ctx.lineWidth = .92;
+        ctx.stroke();
       }
+      ctx.globalAlpha = 1;
+    }
 
-      for (const ornament of ornaments) {
-        const a = ornament.angle + speed;
-        if (Math.sin(a) < -.32) continue;
-        const spread = edge(ornament.level) * 1.02;
-        const x = camber(ornament.level) + Math.cos(a) * spread;
-        const y = top + ornament.level * size + Math.sin(a) * spread * .19;
-        const r = ornament.size * Math.min(1.15, size / 380 + .12);
-        ctx.globalAlpha = smooth((age - 1.2) / .5) * (.59 + Math.sin(a) * .36);
-        glow(ctx, x, y, r * 3, r * 3, style.light, .48);
-        if (style.ornament === "globe") {
-          ctx.fillStyle = style.dust[3];
-          ctx.beginPath();
-          ctx.arc(x, y, r * .6, 0, TAU);
-          ctx.fill();
-          ctx.fillStyle = style.ribbon;
-          ctx.fillRect(x - .65, y - r, 1.3, r * .53);
-        } else {
-          star(ctx, x, y, r, style.dust[3], style.ornament === "star" ? 4 : 2);
-        }
+    function drawLetterGarland(geometry, details, age, rotation, camber) {
+      const {style, turns, direction, points} = details;
+      const {radius, size, top} = geometry;
+      const arrival = smooth((age - .95) / 1.49);
+      const count = letters.body[0].length;
+      const length = 44;
+      for (let i = 0; i < length * arrival; i++) {
+        const level = .14 + i / length * .824;
+        const angle = turns * (level - .03) / .955 * TAU * direction + rotation;
+        const front = Math.sin(angle);
+        if (front < -.22) continue;
+        const spread = radius * level ** .88;
+        const x = camber(level) + Math.cos(angle) * spread;
+        const y = top + level * size + front * spread * .21;
+        const sizeAlongRibbon = Math.min(27, size * .059) * (.73 + points[i].delay * .4) * (.73 + front * .3);
+        ctx.globalAlpha = arrival * (.5 + front * .45);
+        glow(ctx, x, y, sizeAlongRibbon * .58, sizeAlongRibbon * .71, style.dust[2], .45);
+        ctx.drawImage(letters.body[3][i % count], x - sizeAlongRibbon / 2, y - sizeAlongRibbon / 2, sizeAlongRibbon, sizeAlongRibbon);
       }
-      ctx.globalAlpha = smooth((age - 1.24) / .6);
-      glow(ctx, xCenter, top + 2, size * .195, size * .15, style.light, .68);
-      star(ctx, xCenter, top + 2, size * .082, style.ribbon, 4);
-      star(ctx, xCenter, top + 2, size * .044, "#fff9eb", 4);
+      ctx.globalAlpha = 1;
+    }
 
-      const inscription = smooth((age - 1.54) / .68);
-      const glyphScale = Math.min(width * .74 / 700, height / 730);
-      const yCenter = height * .895;
-      ctx.fillStyle = style.dust[3];
-      for (const [x, y, opacity] of letters) {
-        const t = inscription - (1 - inscription) * opacity * .3;
-        if (t <= 0) continue;
-        ctx.globalAlpha = t * opacity;
-        const fade = 1 - t;
-        const dot = Math.max(1.05, 3.65 * glyphScale);
-        ctx.fillRect(xCenter + x * glyphScale * mix(.65, 1, t), yCenter + y * glyphScale - fade * (28 + Math.abs(x) * .02), dot, dot);
+    function drawJewels(geometry, details, age, clock, rotation, camber, edge) {
+      const {style, ornaments} = details;
+      const {size, top} = geometry;
+      const visible = smooth((age - 1.4) / .7);
+      for (let i = 0; i < ornaments.length; i++) {
+        const jewel = ornaments[i];
+        const angle = jewel.angle + rotation;
+        const depth = Math.sin(angle);
+        if (depth < -.2) continue;
+        const spread = edge(jewel.level) * 1.04;
+        const x = camber(jewel.level) + Math.cos(angle) * spread;
+        const y = top + jewel.level * size + depth * spread * .2;
+        const wave = (1 + Math.cos(clock * (1.04 + i % 4 * .13) + jewel.angle * 4.47)) / 2;
+        const twinkle = wave ** 13;
+        const glint = jewel.size * Math.min(1.16, size / 345 + .26);
+        const tint = i % letters.gleams.length;
+        ctx.globalAlpha = visible * (.1 + twinkle * .8) * (.77 + depth * .23);
+        const halo = glint * (3.5 + twinkle * 2.5);
+        ctx.drawImage(letters.gleams[tint], x - halo / 2, y - halo / 2, halo, halo);
+        ctx.globalAlpha = visible * (.21 + depth * .22 + twinkle * .45);
+        ctx.fillStyle = tint ? style.accents[tint - 1] : style.dust[3];
+        ctx.beginPath();
+        ctx.arc(x, y, glint * .29, 0, TAU);
+        ctx.fill();
       }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawTree(age, clock) {
+      const {style, points, direction, tilt, width: widthFactor} = details;
+      const size = Math.min(height * .737, width * 1.03);
+      const radius = Math.min(size * .48 * widthFactor, (width / 2 - 23) / 1.16);
+      const center = width * .5;
+      const baseY = height * .824;
+      const top = baseY - size;
+      const source = giftHit.y - giftHit.unit * 32;
+      const bloom = arrive((age - .2) / 2);
+      const rotation = clock * .44 * direction;
+      const geometry = {center, source, size, radius, baseY, top};
+      const camber = (level) => center + Math.sin(level * 2.4) * tilt * radius;
+      const edge = (level) => radius * level ** .94 * (.83 + .17 * Math.sin(level * TAU * style.tier - .8));
+
+      drawShockwave(age, geometry, style);
+      if (!bloom) return;
+
+      glow(ctx, center, baseY - size * .41, radius * 1.61, size * .66, style.dust[0], bloom * .24);
+      glow(ctx, center, baseY - size * .25, radius * .91, size * .43, style.dust[2], bloom * .11);
+      drawFloor(geometry, style, bloom);
+      drawLetterBase(geometry, age, clock, false);
+
+      const mobile = size < 345;
+      const symbolCount = letters.body[0].length;
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < points.length; i++) {
+        const point = points[i];
+        if (mobile && point.size < .92 && i % 2) continue;
+        const launch = (age - .144 - point.delay * .56) / (1.11 + point.level * .47);
+        if (launch <= 0) continue;
+        const landing = smooth(launch);
+        const spiral = arrive(launch);
+        const swing = Math.sin(spiral * Math.PI);
+        const angle = point.angle + rotation + (1 - landing) * 9 * direction;
+        const depth = (Math.sin(angle) + 1) / 2;
+        const spread = edge(point.level) * point.radius;
+        const targetX = camber(point.level) + Math.cos(angle) * spread;
+        const targetY = top + point.level * size + Math.sin(angle) * spread * .20;
+        const x = mix(center, targetX, landing) + swing * Math.cos(point.angle + spiral * 8 * direction) * radius * (.45 + point.radius * .47);
+        const y = mix(source, targetY, spiral) - swing * size * (.08 + point.delay * .2);
+        const characterSize = (2.35 + point.size * 3.85) * Math.min(1.3, size / 485 + .11) * (.72 + depth * .56) * (.89 + swing * .29);
+        const accent = i % 5 === 0;
+        const colors = accent ? letters.accents : letters.body;
+        const symbol = colors[point.color % colors.length][(i + Math.floor(point.angle * 1007)) % symbolCount];
+        const brightness = (.16 + depth * .56 + point.delay * .3) * arrive(launch * 4);
+        const twinkle = .74 + .31 * Math.cos(clock * (1.72 + point.radius * .58) + point.angle * 7.39);
+        ctx.globalAlpha = Math.min(.95, brightness * twinkle * (accent ? 1.42 : 1));
+        ctx.drawImage(symbol, x - characterSize / 2, y - characterSize / 2, characterSize, characterSize);
+      }
+      ctx.restore();
+
+      drawRibbons(geometry, details, age, rotation, camber);
+      drawLetterGarland(geometry, details, age, rotation, camber);
+      drawJewels(geometry, details, age, clock, rotation, camber, edge);
+      drawLetterBase(geometry, age, clock, true);
+      drawFlyingGlyphs(age, geometry, style, points);
+
+      ctx.globalAlpha = smooth((age - 1.66) / .67);
+      glow(ctx, center, top + 2, size * .19, size * .13, style.light, .82);
+      star(ctx, center, top + 2, size * .084, style.ribbon, 4);
+      star(ctx, center, top + 2, size * .05, "#fff9ed", 4);
       ctx.globalAlpha = 1;
     }
 
     function draw(now) {
       frame = 0;
       const age = (now - started) / 1000;
-      const clock = paused ? 0 : (now / 1000) % 1200;
+      const clock = ((paused ? pausedAt : now) - motionEpoch) / 1000;
       const opening = phase === "opening" || phase === "revealed";
       const revealAge = phase === "revealed" || paused ? Math.max(age, 3.1) : age;
       ctx.drawImage(base.canvas, 0, 0, width, height);
-      const revealBg = opening ? smooth((revealAge - .2) / 1.22) : 0;
+      const revealBg = opening ? smooth((revealAge - .11) / .88) : 0;
       if (revealBg > 0) {
         ctx.globalAlpha = revealBg;
         ctx.drawImage(magical.canvas, 0, 0, width, height);
@@ -587,7 +784,7 @@ const ChristmasScene = (() => {
       if (phase === "entry" || phase === "posting") drawStocking(age, phase === "posting", unit);
       if (phase === "ready" || (phase === "posting" && age > .77) || (phase === "opening" && !paused && age < 1.15)) {
         const appear = phase === "posting" ? arrive((age - .77) / .46) : 1;
-        const lid = phase === "opening" ? arrive((age - .12) / .67) : 0;
+        const lid = phase === "opening" ? arrive((age - .08) / .61) : 0;
         ctx.globalAlpha = appear * (phase === "opening" ? 1 - smooth((age - .64) / .5) : 1);
         giftBox(ctx, giftHit.x, giftHit.y + (1 - appear) * 56, giftHit.unit, lid);
         ctx.globalAlpha = 1;
