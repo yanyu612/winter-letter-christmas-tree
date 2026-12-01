@@ -3,14 +3,14 @@
 const ChristmasScene = (() => {
   const TAU = Math.PI * 2;
   const palettes = [
-    {name: "莓红烛光", caption: "红莓藏在枝间，金色光带一圈圈亮起来。", bg: ["#25080e", "#571b2c", "#1f0913"], light: "#ffa3a7", dust: ["#ff425f", "#fd798d", "#ffbc8c", "#ffe8c0"], accents: ["#ffc965", "#ff8ec6", "#ff7468"], ribbon: "#ffc98b", turns: 3.1, tier: 7, wind: 1},
-    {name: "蜜糖炉火", caption: "暖金色的枝梢里，橘红和浅粉像炉火一样闪。", bg: ["#241109", "#603719", "#1d0d0d"], light: "#ffd48e", dust: ["#de762d", "#f1ad53", "#ffce7f", "#fff0bf"], accents: ["#ff8b6f", "#ffb477", "#ffc5dd"], ribbon: "#ffdda2", turns: 2.35, tier: 5, wind: .62},
-    {name: "银蓝极光", caption: "银蓝枝梢上，淡紫和金色的光一闪一闪。", bg: ["#080f24", "#163d56", "#0a142a"], light: "#a7e8ff", dust: ["#4a9aff", "#71bbf8", "#b4ecff", "#edf6ff"], accents: ["#eeb2ff", "#ffda92", "#68ebfb"], ribbon: "#c8f7ff", turns: 4.85, tier: 9, wind: 1.5},
-    {name: "松林微光", caption: "旧金和浅珊瑚红悬在深绿的松枝之间。", bg: ["#071713", "#204d34", "#061810"], light: "#c5ecaa", dust: ["#378660", "#63bf89", "#b5e78d", "#ffe3a1"], accents: ["#ffcc87", "#fca3b7", "#80fdd4"], ribbon: "#f3e2a1", turns: 3.75, tier: 6, wind: .82},
-    {name: "紫罗兰雪夜", caption: "一场淡紫色的雪落下来，树梢亮起玫瑰色的星。", bg: ["#160b29", "#49285c", "#160b23"], light: "#e5baff", dust: ["#9163ec", "#cc8cf3", "#ecabda", "#fae9ff"], accents: ["#8edaff", "#fbb789", "#ff88d4"], ribbon: "#ffcdec", turns: 4.1, tier: 8, wind: 1.14},
+    {name: "莓红烛光", caption: "红莓藏在枝间，金色光带一圈圈亮起来。", skyHaze: "#571b2c", light: "#ffa3a7", dust: ["#ff425f", "#fd798d", "#ffbc8c", "#ffe8c0"], accents: ["#ffc965", "#ff8ec6", "#ff7468"], ribbon: "#ffc98b", turns: 3.1, tier: 7, wind: 1},
+    {name: "蜜糖炉火", caption: "暖金色的枝梢里，橘红和浅粉像炉火一样闪。", skyHaze: "#603719", light: "#ffd48e", dust: ["#de762d", "#f1ad53", "#ffce7f", "#fff0bf"], accents: ["#ff8b6f", "#ffb477", "#ffc5dd"], ribbon: "#ffdda2", turns: 2.35, tier: 5, wind: .62},
+    {name: "银蓝极光", caption: "银蓝枝梢上，淡紫和金色的光一闪一闪。", skyHaze: "#163d56", light: "#a7e8ff", dust: ["#4a9aff", "#71bbf8", "#b4ecff", "#edf6ff"], accents: ["#eeb2ff", "#ffda92", "#68ebfb"], ribbon: "#c8f7ff", turns: 4.85, tier: 9, wind: 1.5},
+    {name: "松林微光", caption: "旧金和浅珊瑚红悬在深绿的松枝之间。", skyHaze: "#204d34", light: "#c5ecaa", dust: ["#378660", "#63bf89", "#b5e78d", "#ffe3a1"], accents: ["#ffcc87", "#fca3b7", "#80fdd4"], ribbon: "#f3e2a1", turns: 3.75, tier: 6, wind: .82},
+    {name: "紫罗兰雪夜", caption: "一场淡紫色的雪落下来，树梢亮起玫瑰色的星。", skyHaze: "#49285c", light: "#e5baff", dust: ["#9163ec", "#cc8cf3", "#ecabda", "#fae9ff"], accents: ["#8edaff", "#fbb789", "#ff88d4"], ribbon: "#ffcdec", turns: 4.1, tier: 8, wind: 1.14},
   ];
   const waiting = {
-    bg: ["#230b17", "#602735", "#1b0a15"],
+    skyHaze: "#352e4e",
     light: "#f6bd91",
     dust: ["#c56a68", "#df9f85", "#ffc4a0", "#ffe1b8"],
     wind: .72,
@@ -40,6 +40,29 @@ const ChristmasScene = (() => {
     };
   }
 
+  function makeBoughDust(seed, style) {
+    const random = randomSource(seed ^ 0x6f2bd508);
+    return Array.from({length: 4}, (_, brightness) => Array.from({length: 3400}, (_, index) => {
+      const branch = index % 13;
+      const tip = random() ** .56;
+      const fan = Math.floor(random() * 9);
+      const angle = fan * TAU / 9 + branch * .54 + (random() - .5) * .97;
+      const level = .048 + branch * .0685 + tip ** 1.23 * .083 + (random() - .5) * (.052 - tip * .023);
+      const tierDepth = .94 + .097 * Math.sin(level * TAU * style.tier - .8);
+      const irregularity = .96 + .17 * Math.sin(angle * 5 + level * 19);
+      return {
+        level,
+        angle,
+        sine: Math.sin(angle),
+        cosine: Math.cos(angle),
+        driftX: Math.sin(level * 2.4),
+        spread: level ** .94 * tierDepth * irregularity * (.13 + tip * .92),
+        size: .54 + random() ** 2.35 * (1.22 + brightness * .14),
+        drift: random(),
+      };
+    }));
+  }
+
   function treeFor(initials) {
     const seed = hash(initials);
     const random = randomSource(seed);
@@ -47,6 +70,7 @@ const ChristmasScene = (() => {
     const trim = randomSource(seed ^ 0x595d508c);
     return {
       seed, style,
+      boughDust: makeBoughDust(seed, style),
       width: .9 + random() * .22,
       tilt: (random() - .5) * .16,
       turns: style.turns + random() * .7,
@@ -59,8 +83,8 @@ const ChristmasScene = (() => {
         delay: random(),
         color: Math.floor(random() * style.dust.length),
       })),
-      pendants: Array.from({length: 15}, (_, index) => ({
-        level: .25 + index * .041 + trim() * .021,
+      pendants: Array.from({length: 16}, (_, index) => ({
+        level: .245 + index * .039 + trim() * .021,
         angle: index * 2.39996 + trim() * .44,
         kind: (index + seed) % 3,
         scale: .9 + trim() * .24,
@@ -105,125 +129,83 @@ const ChristmasScene = (() => {
     ctx.fill();
   }
 
-  function pineTip(ctx, x, y, length, direction, random) {
-    const dx = Math.cos(direction);
-    const dy = Math.sin(direction);
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + dx * length, y + dy * length);
-    ctx.strokeStyle = "#a86754";
-    ctx.lineWidth = Math.max(1, length / 130);
-    ctx.stroke();
-    for (let i = 3; i < 56; i++) {
-      const side = i % 2 ? 1 : -1;
-      const t = i / 56;
-      const originX = x + dx * length * t;
-      const originY = y + dy * length * t;
-      const angle = direction + side * (.36 + random() * .88);
-      const distance = length * (.29 - .23 * t) * (.4 + random() * .65);
-      ctx.beginPath();
-      ctx.moveTo(originX, originY);
-      ctx.quadraticCurveTo(
-        originX + distance * .6 * Math.cos(angle + side * .24),
-        originY + distance * .6 * Math.sin(angle + side * .24),
-        originX + distance * Math.cos(angle), originY + distance * Math.sin(angle),
-      );
-      ctx.strokeStyle = i % 3 ? "#af705e" : "#e7a17a";
-      ctx.lineWidth = .7 + random() * 1.6;
-      ctx.stroke();
-    }
-  }
-
-  function paintAurora(ctx, width, height, theme) {
-    const span = Math.min(width, height);
+  function paintCurtain(ctx, width, height, config) {
+    const {base, tilt, phase, hue, fringe, strength} = config;
+    const columns = Math.max(180, Math.min(360, Math.round(width * .64)));
+    const random = randomSource(67112 + Math.round(phase * 100));
     ctx.save();
     ctx.globalCompositeOperation = "screen";
-    for (let band = 0; band < 4; band++) {
-      const rise = height * (.18 + band * .052);
-      const ribbon = ctx.createLinearGradient(0, rise - height * .17, 0, rise + height * .23);
-      ribbon.addColorStop(0, theme.light + "00");
-      ribbon.addColorStop(.45, theme.dust[band] + "13");
-      ribbon.addColorStop(.68, theme.dust[2] + "23");
-      ribbon.addColorStop(1, theme.light + "00");
-      ctx.fillStyle = ribbon;
+    for (let i = 0; i < columns; i++) {
+      const t = i / (columns - 1);
+      const x = width * (t * 1.16 - .08);
+      const fold = t * 13.8 + phase;
+      const sway = .097 * Math.sin(t * 7.9 + phase) + .044 * Math.sin(fold + Math.sin(t * 8.4));
+      const hem = height * (base + tilt * (t - .5) + sway);
+      const rise = height * (.16 + .11 * (1 + Math.sin(fold * .68 + phase)) + .045 * random());
+      const slant = width * (.009 + .022 * Math.cos(fold));
+      const stripe = width * 1.16 / columns * (1.28 + random() * .78);
+      const centerShade = .41 + .59 * Math.min(1, Math.abs(t - .5) * 2.7);
+      const texture = .28 + (Math.sin(fold * 1.9) + 1) * .16 + random() * .48;
+
+      const emission = ctx.createLinearGradient(x, hem - rise, x, hem + height * .022);
+      emission.addColorStop(0, fringe + "00");
+      emission.addColorStop(.30, fringe + "12");
+      emission.addColorStop(.54, fringe + "4f");
+      emission.addColorStop(.72, hue + "57");
+      emission.addColorStop(.84, hue + "aa");
+      emission.addColorStop(.943, hue + "56");
+      emission.addColorStop(1, hue + "00");
+      ctx.fillStyle = emission;
+      ctx.globalAlpha = strength * centerShade * texture;
       ctx.beginPath();
-      for (let point = 0; point <= 90; point++) {
-        const x = (point / 90) * width;
-        const bend = Math.sin(x / width * 6 + band * .47) * height * .097;
-        ctx.lineTo(x, rise + bend + Math.cos(point * .45) * span * .019);
-      }
-      ctx.lineTo(width, 0);
-      ctx.lineTo(0, 0);
-      ctx.closePath();
+      ctx.moveTo(x + slant, hem - rise);
+      ctx.lineTo(x + slant + stripe, hem - rise);
+      ctx.lineTo(x + stripe, hem + height * .022);
+      ctx.lineTo(x, hem + height * .022);
       ctx.fill();
     }
     ctx.restore();
-
-    const glitter = randomSource(6812);
-    for (let dot = 0; dot < 470; dot++) {
-      const y = glitter();
-      const x = glitter();
-      const size = glitter() ** 4 * 1.4 + .3;
-      ctx.globalAlpha = glitter() ** 2 * .55;
-      ctx.fillStyle = theme.dust[2 + dot % 2];
-      ctx.fillRect(x * width, y * height * .93, size, size);
-    }
-    ctx.globalAlpha = 1;
   }
 
-  function paintBackground(ctx, width, height, theme, frame) {
-    const shade = ctx.createLinearGradient(0, 0, width * .3, height);
-    [theme.bg[0], theme.bg[1], theme.bg[2]].forEach((color, i) => shade.addColorStop([0, .58, 1][i], color));
-    ctx.fillStyle = shade;
+  function paintBackground(ctx, width, height, theme) {
+    const night = ctx.createLinearGradient(0, 0, width * .12, height);
+    night.addColorStop(0, "#020510");
+    night.addColorStop(.51, "#070d22");
+    night.addColorStop(1, "#030611");
+    ctx.fillStyle = night;
     ctx.fillRect(0, 0, width, height);
-    glow(ctx, width * .51, height * .52, width * .49, height * .49, theme.light, frame ? .16 : .18);
-    glow(ctx, width * .7, height * .16, width * .44, height * .28, theme.dust[0], frame ? .12 : .24);
-    glow(ctx, width * .5, height * .79, width * .33, height * .085, theme.dust[2], .1);
+    glow(ctx, width * .22, height * .16, width * .65, height * .46, "#29346d", .36);
+    glow(ctx, width * .79, height * .29, width * .40, height * .43, "#123d57", .45);
+    glow(ctx, width * .51, height * .75, width * .48, height * .31, theme.skyHaze, .33);
 
     const random = randomSource(602153);
-    for (let i = 0; i < Math.min(width * height / 28, 19000); i++) {
+    const area = width * height;
+    for (let i = 0; i < Math.max(225, Math.min(840, area / 650)); i++) {
       const x = random() * width;
       const y = random() * height;
-      ctx.globalAlpha = .015 + random() * .1;
-      ctx.fillStyle = i % 3 ? theme.light : "#070406";
-      ctx.fillRect(x, y, 1, 1);
-    }
-    for (let i = 0; i < 66; i++) {
-      ctx.globalAlpha = .14 + random() * .37;
-      ctx.fillStyle = theme.dust[3];
-      const size = .55 + random() ** 3 * 1.8;
-      ctx.fillRect(width * (.04 + random() * .92), height * (.04 + random() * .91), size, size);
+      const radius = (.4 + random() ** 4 * 1.42) * (width < 450 ? .85 : 1);
+      const tint = i % 7 === 0 ? "#fbedff" : "#dfeaff";
+      ctx.globalAlpha = (.19 + random() ** 2 * .67) * (1 - y / height * .48);
+      ctx.fillStyle = tint;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, TAU);
+      ctx.fill();
+      if (radius > 1.45 && i % 3 === 0) {
+        glow(ctx, x, y, radius * 5.1, radius * 5.1, "#8aabff", .25);
+        star(ctx, x, y, radius * 2.1, tint);
+      }
     }
     ctx.globalAlpha = 1;
-    if (!frame) {
-      paintAurora(ctx, width, height, theme);
-      return;
-    }
 
-    const span = Math.min(width, height);
-    ctx.save();
-    ctx.globalAlpha = .28;
-    pineTip(ctx, -span * .03, span * .07, span * .39, .46, random);
-    pineTip(ctx, -span * .02, span * .1, span * .27, .93, random);
-    pineTip(ctx, width + span * .045, height - span * .095, span * .36, -2.56, random);
-    pineTip(ctx, width + span * .06, height - span * .13, span * .28, -2.01, random);
-    ctx.restore();
+    paintCurtain(ctx, width, height, {base: .34, tilt: .18, phase: 3.04, hue: "#a98cff", fringe: "#6f5acb", strength: .57});
+    paintCurtain(ctx, width, height, {base: .35, tilt: -.19, phase: .83, hue: "#5bf2bd", fringe: "#666ff4", strength: .61});
+    paintCurtain(ctx, width, height, {base: .545, tilt: -.29, phase: 2.34, hue: "#4bdbb8", fringe: "#4f9aee", strength: .23});
 
-    ctx.strokeStyle = theme.dust[2] + "50";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.ellipse(width / 2, height * .515, span * .36, span * .413, 0, -Math.PI / 2 + .11, Math.PI * 1.5 - .11);
-    ctx.stroke();
-    ctx.setLineDash([2, 6]);
-    ctx.strokeStyle = theme.dust[2] + "48";
-    ctx.beginPath();
-    ctx.ellipse(width / 2, height * .515, span * .381, span * .436, 0, 0, TAU);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    star(ctx, width * .5, height * .515 - span * .414, span * .015, theme.dust[3]);
-    star(ctx, width * .5 - span * .36, height * .515, span * .017, theme.dust[2]);
-    star(ctx, width * .5 + span * .36, height * .515, span * .017, theme.dust[2]);
+    const shadow = ctx.createLinearGradient(0, height * .54, 0, height);
+    shadow.addColorStop(0, "#02051000");
+    shadow.addColorStop(1, "#02051076");
+    ctx.fillStyle = shadow;
+    ctx.fillRect(0, height * .54, width, height * .46);
   }
 
   function stockingIllustration() {
@@ -378,89 +360,91 @@ const ChristmasScene = (() => {
   }
 
   function makePendants(style) {
-    const ball = surface(72, 88);
-    ball.strokeStyle = style.dust[3] + "b8";
-    ball.lineWidth = 1.5;
-    ball.beginPath();
-    ball.moveTo(36, 2);
-    ball.lineTo(36, 21);
-    ball.stroke();
-    const glass = ball.createRadialGradient(28, 35, 2, 36, 47, 23);
-    glass.addColorStop(0, "#fff9ea");
-    glass.addColorStop(.22, style.accents[0]);
-    glass.addColorStop(.75, style.accents[0] + "d8");
-    glass.addColorStop(1, style.bg[0] + "d9");
-    ball.fillStyle = glass;
-    ball.beginPath();
-    ball.arc(36, 47, 19.5, 0, TAU);
-    ball.fill();
-    ball.strokeStyle = style.accents[0] + "9c";
-    ball.stroke();
-    ball.fillStyle = style.ribbon;
-    ball.fillRect(30, 24, 12, 5);
-    ball.strokeStyle = "#fff8e5b8";
-    ball.beginPath();
-    ball.ellipse(28.5, 39, 7, 4, -.65, Math.PI * 1.05, Math.PI * 1.8);
-    ball.stroke();
+    const steel = style.dust[3];
+    const tint = style.accents[1];
+    const frost = style.accents[0];
 
-    const bell = surface(72, 88);
-    bell.strokeStyle = style.ribbon + "c4";
-    bell.lineWidth = 1.5;
-    bell.beginPath();
-    bell.moveTo(36, 2);
-    bell.lineTo(36, 25);
-    bell.stroke();
-    const gold = bell.createLinearGradient(14, 0, 59, 0);
-    gold.addColorStop(0, "#90582a");
-    gold.addColorStop(.26, "#f4bb6c");
-    gold.addColorStop(.49, "#fff0bd");
-    gold.addColorStop(.77, "#d08d45");
-    gold.addColorStop(1, "#875232");
-    bell.fillStyle = gold;
-    bell.beginPath();
-    bell.moveTo(14, 59);
-    bell.quadraticCurveTo(22, 50, 22, 40);
-    bell.bezierCurveTo(23, 22, 49, 21, 50, 40);
-    bell.quadraticCurveTo(50, 50, 58, 59);
-    bell.quadraticCurveTo(36, 65, 14, 59);
-    bell.fill();
-    bell.fillStyle = "#ffdca0";
-    bell.beginPath();
-    bell.ellipse(36, 60, 22, 3.8, 0, 0, TAU);
-    bell.fill();
-    bell.fillStyle = "#b57e4a";
-    bell.beginPath();
-    bell.arc(36, 65, 4.7, 0, TAU);
-    bell.fill();
+    function hangingGlass() {
+      const sprite = surface(72, 88);
+      sprite.strokeStyle = steel + "78";
+      sprite.lineWidth = 1.14;
+      sprite.beginPath();
+      sprite.moveTo(36, 1);
+      sprite.lineTo(36, 26);
+      sprite.stroke();
+      sprite.beginPath();
+      sprite.ellipse(36, 27, 3.1, 2.3, 0, 0, TAU);
+      sprite.stroke();
+      return sprite;
+    }
 
-    const bow = surface(72, 88);
-    bow.strokeStyle = style.dust[3] + "ab";
-    bow.lineWidth = 1.5;
-    bow.beginPath();
-    bow.moveTo(36, 2);
-    bow.lineTo(36, 33);
-    bow.stroke();
-    const silk = bow.createLinearGradient(12, 29, 57, 67);
-    silk.addColorStop(0, style.dust[3]);
-    silk.addColorStop(.33, style.accents[1]);
-    silk.addColorStop(1, style.dust[0]);
-    polygon(bow, style.accents[1] + "c4", [32, 43], [38, 46], [27, 71], [23, 64], [16, 66]);
-    polygon(bow, style.accents[1] + "d8", [39, 43], [34, 46], [47, 70], [50, 64], [57, 66]);
-    bow.fillStyle = silk;
-    bow.beginPath();
-    bow.moveTo(36, 41);
-    bow.bezierCurveTo(7, 13, 7, 34, 12, 46);
-    bow.bezierCurveTo(17, 52, 28, 48, 36, 43);
-    bow.bezierCurveTo(47, 53, 59, 49, 62, 42);
-    bow.bezierCurveTo(69, 24, 58, 22, 48, 32);
-    bow.closePath();
-    bow.fill();
-    bow.fillStyle = style.dust[3];
-    bow.beginPath();
-    bow.ellipse(36, 42, 5, 5.6, 0, 0, TAU);
-    bow.fill();
+    const frostStar = hangingGlass();
+    frostStar.strokeStyle = steel + "ec";
+    frostStar.lineCap = "round";
+    const origin = {x: 36, y: 51};
+    for (let i = 0; i < 6; i++) {
+      const angle = i * TAU / 6 - Math.PI / 2;
+      const ux = Math.cos(angle);
+      const uy = Math.sin(angle);
+      frostStar.lineWidth = 2.2;
+      frostStar.beginPath();
+      frostStar.moveTo(origin.x, origin.y);
+      frostStar.lineTo(origin.x + ux * 21, origin.y + uy * 21);
+      for (const length of [9, 14]) {
+        const x = origin.x + ux * length;
+        const y = origin.y + uy * length;
+        frostStar.moveTo(x + ux * 4 - uy * 4.7, y + uy * 4 + ux * 4.7);
+        frostStar.lineTo(x, y);
+        frostStar.lineTo(x + ux * 4 + uy * 4.7, y + uy * 4 - ux * 4.7);
+      }
+      frostStar.stroke();
+    }
+    star(frostStar, 36, 51, 5, frost);
 
-    return [ball.canvas, bell.canvas, bow.canvas];
+    const prism = hangingGlass();
+    const refraction = prism.createLinearGradient(18, 41, 51, 62);
+    refraction.addColorStop(0, steel + "ef");
+    refraction.addColorStop(.31, tint + "9f");
+    refraction.addColorStop(.57, "#ffffff29");
+    refraction.addColorStop(1, frost + "e2");
+    polygon(prism, refraction, [36, 31], [51, 48], [45, 64], [36, 80], [27, 64], [21, 48]);
+    polygon(prism, steel + "68", [36, 32], [31, 49], [35, 77], [27, 65], [21, 48]);
+    polygon(prism, tint + "86", [36, 32], [51, 48], [36, 77], [41, 50]);
+    prism.strokeStyle = steel + "d9";
+    prism.lineWidth = 1.54;
+    prism.beginPath();
+    prism.moveTo(36, 31);
+    prism.lineTo(51, 48);
+    prism.lineTo(45, 64);
+    prism.lineTo(36, 80);
+    prism.lineTo(27, 64);
+    prism.lineTo(21, 48);
+    prism.closePath();
+    prism.moveTo(21, 48);
+    prism.lineTo(35, 54);
+    prism.lineTo(51, 48);
+    prism.moveTo(36, 32);
+    prism.lineTo(35, 54);
+    prism.lineTo(36, 79);
+    prism.stroke();
+
+    const lantern = hangingGlass();
+    lantern.strokeStyle = steel + "e8";
+    lantern.lineWidth = 1.85;
+    lantern.lineCap = "round";
+    lantern.beginPath();
+    lantern.ellipse(36, 66, 17, 5, 0, 0, TAU);
+    for (let i = -2; i <= 2; i++) {
+      lantern.moveTo(36, 32);
+      lantern.bezierCurveTo(36 + i * 5, 42, 36 + i * 7.5, 56, 36 + i * 8.2, 65);
+    }
+    lantern.moveTo(25, 47);
+    lantern.quadraticCurveTo(36, 50.5, 47, 47);
+    lantern.stroke();
+    glow(lantern, 36, 53, 23, 21, tint, .30);
+    star(lantern, 36, 57, 7, steel);
+
+    return [frostStar.canvas, prism.canvas, lantern.canvas];
   }
 
   function buildGlyphs(symbols, style) {
@@ -503,10 +487,10 @@ const ChristmasScene = (() => {
 
     function readyScene() {
       base = surface(Math.round(width), Math.round(height));
-      paintBackground(base, width, height, waiting, true);
+      paintBackground(base, width, height, waiting);
       if (details) {
         magical = surface(Math.round(width), Math.round(height));
-        paintBackground(magical, width, height, details.style, false);
+        paintBackground(magical, width, height, details.style);
       }
       const unit = Math.min(width, height) / 438;
       giftHit = {x: width * .5, y: height * .55, unit};
@@ -735,11 +719,11 @@ const ChristmasScene = (() => {
         ctx.moveTo(camber(prevLevel) + Math.cos(prior) * prevSpread, top + prevLevel * size + Math.sin(prior) * prevSpread * .21);
         ctx.lineTo(camber(level) + Math.cos(phase) * spread, y);
         ctx.strokeStyle = style.ribbon;
-        ctx.globalAlpha = (.06 + (depth + 1) * .061) * reveal;
-        ctx.lineWidth = 3.25;
+        ctx.globalAlpha = (.065 + (depth + 1) * .084) * reveal;
+        ctx.lineWidth = 3.8;
         ctx.stroke();
-        ctx.globalAlpha = (.13 + (depth + 1) * .21) * reveal;
-        ctx.lineWidth = .92;
+        ctx.globalAlpha = (.18 + (depth + 1) * .33) * reveal;
+        ctx.lineWidth = 1.04;
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -777,11 +761,11 @@ const ChristmasScene = (() => {
         const spread = edge(pendant.level) * 1.015;
         const x = camber(pendant.level) + Math.cos(angle) * spread;
         const y = top + pendant.level * size + depth * spread * .20;
-        const width = Math.min(32, Math.max(19, size * .072)) * pendant.scale * (.85 + depth * .15);
+        const width = Math.min(37, Math.max(24, size * .087)) * pendant.scale * (.85 + depth * .15);
         ctx.save();
         ctx.globalAlpha = appear * (.77 + depth * .22);
         ctx.translate(x, y - width * .14 * (1 - appear));
-        ctx.rotate(Math.sin(clock * 2.1 + pendant.angle) * .09);
+        ctx.rotate(Math.sin(clock * 1.48 + pendant.angle) * .065);
         ctx.drawImage(pendants[pendant.kind], -width / 2, 0, width, width * 88 / 72);
         ctx.restore();
       }
@@ -815,6 +799,66 @@ const ChristmasScene = (() => {
       ctx.globalAlpha = 1;
     }
 
+    function drawStardust(geometry, details, age, rotation) {
+      const {center, source, top, size, radius} = geometry;
+      const fullyOpen = age >= 2.29;
+      const sin = Math.sin(rotation);
+      const cos = Math.cos(rotation);
+      const stride = size < 330 ? 2 : 1;
+      const canvasScale = Math.min(1.26, Math.max(.86, size / 445));
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (let shade = 0; shade < details.boughDust.length; shade++) {
+        const particles = details.boughDust[shade];
+        ctx.beginPath();
+        for (let i = 0; i < particles.length; i += stride) {
+          const p = particles[i];
+          const rise = fullyOpen ? 1 : arrive((age - .27 - p.drift * .53) / (1.14 + p.level * .34));
+          if (!rise) continue;
+          const cosine = fullyOpen ? p.cosine * cos - p.sine * sin : Math.cos(p.angle + rotation + (1 - rise) * 7);
+          const sine = fullyOpen ? p.sine * cos + p.cosine * sin : Math.sin(p.angle + rotation + (1 - rise) * 7);
+          const spread = p.spread * radius;
+          const x = mix(center, center + radius * details.tilt * p.driftX + spread * cosine, rise);
+          const y = mix(source, top + size * p.level + sine * spread * .215, rise) - (1 - rise) * rise * size * .22;
+          const dot = p.size * canvasScale * rise * (.81 + sine * .17);
+          ctx.rect(x, y, dot, dot);
+        }
+        ctx.fillStyle = details.style.dust[shade];
+        ctx.globalAlpha = [.43, .56, .72, .84][shade] * arrive((age - .14) / 1.35);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawCrowningStar(ctx, center, top, size, style, strength) {
+      if (!strength) return;
+      ctx.save();
+      ctx.globalAlpha = strength;
+      const y = top + size * .005;
+      glow(ctx, center, y, size * .163, size * .108, style.light, .61);
+      glow(ctx, center, y, size * .061, size * .059, style.dust[3], .32);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = style.ribbon;
+      for (let i = 0; i < 12; i++) {
+        const angle = i * TAU / 12;
+        const r = size * (i % 3 === 0 ? .123 : i % 2 === 0 ? .067 : .047);
+        const endX = center + Math.cos(angle) * r;
+        const endY = y + Math.sin(angle) * r;
+        const diffraction = ctx.createLinearGradient(center, y, endX, endY);
+        diffraction.addColorStop(0, style.dust[3]);
+        diffraction.addColorStop(.44, style.ribbon + "b0");
+        diffraction.addColorStop(1, style.ribbon + "00");
+        ctx.strokeStyle = diffraction;
+        ctx.beginPath();
+        ctx.moveTo(center, y);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+      }
+      star(ctx, center, y, size * .066, style.ribbon, 4);
+      star(ctx, center, y, size * .041, "#fff9ed", 4);
+      ctx.restore();
+    }
+
     function drawTree(age, clock) {
       const {style, points, direction, tilt, width: widthFactor} = details;
       const size = Math.min(height * .737, width * 1.03);
@@ -836,6 +880,7 @@ const ChristmasScene = (() => {
       glow(ctx, center, baseY - size * .25, radius * .91, size * .43, style.dust[2], bloom * .11);
       drawFloor(geometry, style, bloom);
       drawLetterBase(geometry, age, clock, false);
+      drawStardust(geometry, details, age, rotation);
 
       const mobile = size < 345;
       const symbolCount = letters.body[0].length;
@@ -874,11 +919,7 @@ const ChristmasScene = (() => {
       drawLetterBase(geometry, age, clock, true);
       drawFlyingGlyphs(age, geometry, style, points);
 
-      ctx.globalAlpha = smooth((age - 1.66) / .67);
-      glow(ctx, center, top + 2, size * .19, size * .13, style.light, .82);
-      star(ctx, center, top + 2, size * .084, style.ribbon, 4);
-      star(ctx, center, top + 2, size * .05, "#fff9ed", 4);
-      ctx.globalAlpha = 1;
+      drawCrowningStar(ctx, center, top, size, style, smooth((age - 1.66) / .67));
     }
 
     function draw(now) {
