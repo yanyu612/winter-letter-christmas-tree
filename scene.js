@@ -44,6 +44,7 @@ const ChristmasScene = (() => {
     const seed = hash(initials);
     const random = randomSource(seed);
     const style = palettes[seed % palettes.length];
+    const trim = randomSource(seed ^ 0x595d508c);
     return {
       seed, style,
       width: .9 + random() * .22,
@@ -57,6 +58,12 @@ const ChristmasScene = (() => {
         size: .68 + (random() ** 2) * 2.3,
         delay: random(),
         color: Math.floor(random() * style.dust.length),
+      })),
+      pendants: Array.from({length: 15}, (_, index) => ({
+        level: .25 + index * .041 + trim() * .021,
+        angle: index * 2.39996 + trim() * .44,
+        kind: (index + seed) % 3,
+        scale: .9 + trim() * .24,
       })),
       ornaments: Array.from({length: 38}, () => ({
         level: .16 + random() * .79,
@@ -370,6 +377,92 @@ const ChristmasScene = (() => {
     ctx.restore();
   }
 
+  function makePendants(style) {
+    const ball = surface(72, 88);
+    ball.strokeStyle = style.dust[3] + "b8";
+    ball.lineWidth = 1.5;
+    ball.beginPath();
+    ball.moveTo(36, 2);
+    ball.lineTo(36, 21);
+    ball.stroke();
+    const glass = ball.createRadialGradient(28, 35, 2, 36, 47, 23);
+    glass.addColorStop(0, "#fff9ea");
+    glass.addColorStop(.22, style.accents[0]);
+    glass.addColorStop(.75, style.accents[0] + "d8");
+    glass.addColorStop(1, style.bg[0] + "d9");
+    ball.fillStyle = glass;
+    ball.beginPath();
+    ball.arc(36, 47, 19.5, 0, TAU);
+    ball.fill();
+    ball.strokeStyle = style.accents[0] + "9c";
+    ball.stroke();
+    ball.fillStyle = style.ribbon;
+    ball.fillRect(30, 24, 12, 5);
+    ball.strokeStyle = "#fff8e5b8";
+    ball.beginPath();
+    ball.ellipse(28.5, 39, 7, 4, -.65, Math.PI * 1.05, Math.PI * 1.8);
+    ball.stroke();
+
+    const bell = surface(72, 88);
+    bell.strokeStyle = style.ribbon + "c4";
+    bell.lineWidth = 1.5;
+    bell.beginPath();
+    bell.moveTo(36, 2);
+    bell.lineTo(36, 25);
+    bell.stroke();
+    const gold = bell.createLinearGradient(14, 0, 59, 0);
+    gold.addColorStop(0, "#90582a");
+    gold.addColorStop(.26, "#f4bb6c");
+    gold.addColorStop(.49, "#fff0bd");
+    gold.addColorStop(.77, "#d08d45");
+    gold.addColorStop(1, "#875232");
+    bell.fillStyle = gold;
+    bell.beginPath();
+    bell.moveTo(14, 59);
+    bell.quadraticCurveTo(22, 50, 22, 40);
+    bell.bezierCurveTo(23, 22, 49, 21, 50, 40);
+    bell.quadraticCurveTo(50, 50, 58, 59);
+    bell.quadraticCurveTo(36, 65, 14, 59);
+    bell.fill();
+    bell.fillStyle = "#ffdca0";
+    bell.beginPath();
+    bell.ellipse(36, 60, 22, 3.8, 0, 0, TAU);
+    bell.fill();
+    bell.fillStyle = "#b57e4a";
+    bell.beginPath();
+    bell.arc(36, 65, 4.7, 0, TAU);
+    bell.fill();
+
+    const bow = surface(72, 88);
+    bow.strokeStyle = style.dust[3] + "ab";
+    bow.lineWidth = 1.5;
+    bow.beginPath();
+    bow.moveTo(36, 2);
+    bow.lineTo(36, 33);
+    bow.stroke();
+    const silk = bow.createLinearGradient(12, 29, 57, 67);
+    silk.addColorStop(0, style.dust[3]);
+    silk.addColorStop(.33, style.accents[1]);
+    silk.addColorStop(1, style.dust[0]);
+    polygon(bow, style.accents[1] + "c4", [32, 43], [38, 46], [27, 71], [23, 64], [16, 66]);
+    polygon(bow, style.accents[1] + "d8", [39, 43], [34, 46], [47, 70], [50, 64], [57, 66]);
+    bow.fillStyle = silk;
+    bow.beginPath();
+    bow.moveTo(36, 41);
+    bow.bezierCurveTo(7, 13, 7, 34, 12, 46);
+    bow.bezierCurveTo(17, 52, 28, 48, 36, 43);
+    bow.bezierCurveTo(47, 53, 59, 49, 62, 42);
+    bow.bezierCurveTo(69, 24, 58, 22, 48, 32);
+    bow.closePath();
+    bow.fill();
+    bow.fillStyle = style.dust[3];
+    bow.beginPath();
+    bow.ellipse(36, 42, 5, 5.6, 0, 0, TAU);
+    bow.fill();
+
+    return [ball.canvas, bell.canvas, bow.canvas];
+  }
+
   function buildGlyphs(symbols, style) {
     const glyphSet = (color) => symbols.map((symbol) => {
       const sprite = surface(52, 52);
@@ -400,7 +493,7 @@ const ChristmasScene = (() => {
       x: random(), y: random(), phase: random() * TAU,
       size: .45 + random() ** 3 * 2.4, speed: .012 + random() * .054,
     }));
-    let width, height, ratio, base, magical, giftHit, details, letters, initials;
+    let width, height, ratio, base, magical, giftHit, details, letters, pendants, initials;
     let phase = "entry";
     let started = performance.now();
     let paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -442,6 +535,7 @@ const ChristmasScene = (() => {
       initials = initialsValue;
       details = treeFor(initials);
       letters = buildGlyphs(symbols, details.style);
+      pendants = makePendants(details.style);
       if (width) readyScene();
       return details.style;
     }
@@ -673,6 +767,26 @@ const ChristmasScene = (() => {
       ctx.globalAlpha = 1;
     }
 
+    function drawPendants(geometry, details, age, clock, rotation, camber, edge) {
+      const {size, top} = geometry;
+      for (const pendant of details.pendants) {
+        const angle = pendant.angle + rotation;
+        const depth = Math.sin(angle);
+        const appear = smooth((age - 1.51 - pendant.level * .44) / .59) * smooth((depth + .18) / .45);
+        if (!appear) continue;
+        const spread = edge(pendant.level) * 1.015;
+        const x = camber(pendant.level) + Math.cos(angle) * spread;
+        const y = top + pendant.level * size + depth * spread * .20;
+        const width = Math.min(32, Math.max(19, size * .072)) * pendant.scale * (.85 + depth * .15);
+        ctx.save();
+        ctx.globalAlpha = appear * (.77 + depth * .22);
+        ctx.translate(x, y - width * .14 * (1 - appear));
+        ctx.rotate(Math.sin(clock * 2.1 + pendant.angle) * .09);
+        ctx.drawImage(pendants[pendant.kind], -width / 2, 0, width, width * 88 / 72);
+        ctx.restore();
+      }
+    }
+
     function drawJewels(geometry, details, age, clock, rotation, camber, edge) {
       const {style, ornaments} = details;
       const {size, top} = geometry;
@@ -755,6 +869,7 @@ const ChristmasScene = (() => {
 
       drawRibbons(geometry, details, age, rotation, camber);
       drawLetterGarland(geometry, details, age, rotation, camber);
+      drawPendants(geometry, details, age, clock, rotation, camber, edge);
       drawJewels(geometry, details, age, clock, rotation, camber, edge);
       drawLetterBase(geometry, age, clock, true);
       drawFlyingGlyphs(age, geometry, style, points);
