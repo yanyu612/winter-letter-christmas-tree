@@ -14,8 +14,13 @@
   const hotspot = document.querySelector(".gift-hotspot");
   const stage = document.querySelector(".stage");
   const toggle = document.querySelector(".motion-toggle");
+  const leaveView = document.querySelector(".leave-view");
+  const expandView = document.querySelector(".expand-view");
+  const viewActions = document.querySelector(".view-actions");
+  let immersive = false;
+  let nativeView = false;
   const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
-  const scene = ChristmasScene.Scene(document.querySelector("canvas"), hotspot);
+  const scene = ChristmasScene.Scene(stage.querySelector(".stage-art"), stage.querySelector(".stage-sky"), hotspot);
   const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, {granularity: "grapheme"}) : null;
   let phase = "entry";
   let style;
@@ -23,9 +28,52 @@
   let timer;
   let finishTransition;
 
+  function syncView() {
+    wrapper.classList.toggle("immersive", immersive);
+    document.documentElement.classList.toggle("view-open", immersive);
+    leaveView.hidden = !immersive;
+    viewActions.hidden = !(immersive && phase === "revealed");
+    document.querySelector(".panel").inert = immersive;
+  }
+
+  function enterView() {
+    if (immersive) return;
+    immersive = true;
+    syncView();
+    leaveView.focus({preventScroll: true});
+    if (document.fullscreenEnabled && !document.fullscreenElement) {
+      // Embedded browsers may only support the viewport-filling layout.
+      wrapper.requestFullscreen().catch(() => {});
+    }
+  }
+
+  function leaveImmersive() {
+    if (!immersive) return;
+    immersive = false;
+    syncView();
+    if (document.fullscreenElement === wrapper) document.exitFullscreen().catch(() => {});
+    if (phase === "revealed") expandView.focus({preventScroll: true});
+    else document.querySelector("#ready-heading").focus({preventScroll: true});
+  }
+
+  document.addEventListener("fullscreenchange", () => {
+    const wasNative = nativeView;
+    nativeView = document.fullscreenElement === wrapper;
+    if (nativeView && !immersive) document.exitFullscreen().catch(() => {});
+    if (wasNative && !nativeView) leaveImmersive();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && immersive) leaveImmersive();
+  });
+  leaveView.addEventListener("click", leaveImmersive);
+  expandView.addEventListener("click", enterView);
+  document.querySelector(".view-replay").addEventListener("click", openGift);
+  document.querySelector(".view-reset").addEventListener("click", reset);
+
   function phaseIs(next) {
     phase = next;
     wrapper.dataset.step = next;
+    syncView();
     scene.setPhase(next);
   }
 
@@ -90,11 +138,12 @@
       stage.setAttribute("aria-label", "圣诞礼物场景");
       document.querySelector("#ready-heading").focus({preventScroll: true});
     }
+    enterView();
     hotspot.hidden = true;
     openButton.disabled = true;
     status.textContent = "礼盒打开了，专属圣诞树正在亮起。";
     phaseIs("opening");
-    afterMotion(2420, () => {
+    afterMotion(3570, () => {
       ready.hidden = true;
       revealTitle.textContent = style.name;
       stage.setAttribute("aria-label", document.querySelector(".signature .recipient").textContent + " 组成的圣诞树 · " + style.name);
@@ -103,12 +152,14 @@
       reveal.hidden = false;
       status.textContent = "";
       phaseIs("revealed");
-      revealTitle.focus({preventScroll: true});
+      if (immersive) leaveView.focus({preventScroll: true});
+      else revealTitle.focus({preventScroll: true});
     });
   }
 
   function reset() {
     if (phase !== "ready" && phase !== "revealed") return;
+    leaveImmersive();
     ready.hidden = true;
     reveal.hidden = true;
     hotspot.hidden = true;

@@ -12,21 +12,25 @@
 <body>
   <div class="experience" data-step="entry">
     <header class="masthead">
-      <div class="brand"><span aria-hidden="true">✦</span> 冬夜来信</div>
+      <div class="brand"><span aria-hidden="true">✧</span> 冬夜来信</div>
+      <button class="leave-view quiet" type="button" hidden>↙ 收起全屏</button>
       <button class="motion-toggle" type="button" aria-pressed="false">暂停动效</button>
     </header>
     <main>
       <section class="stage" aria-label="圣诞礼物场景">
-        <canvas aria-hidden="true"></canvas>
-        <p class="stage-greeting" lang="en"><span>Merry</span> <span>Christmas</span></p>
+        <canvas class="stage-sky" aria-hidden="true"></canvas>
+        <p class="stage-greeting" lang="en">Merry Christmas</p>
+        <canvas class="stage-art" aria-hidden="true"></canvas>
         <button class="gift-hotspot" type="button" aria-label="拆开礼盒" hidden></button>
-        <span class="stage-corner corner-top" aria-hidden="true"></span>
-        <span class="stage-corner corner-bottom" aria-hidden="true"></span>
+        <div class="view-actions" hidden>
+          <button class="view-replay" type="button">重播拆盒</button>
+          <button class="view-reset" type="button">换个名字</button>
+        </div>
       </section>
       <div class="panel">
         <section class="step step-entry" aria-labelledby="entry-heading">
-          <h1 id="entry-heading"><span>让名字长成</span><br><em>圣诞树。</em></h1>
-          <p class="intro">把名字缩写放进圣诞袜。<br>拆开礼盒，看你的名字长成一棵树。</p>
+          <h1 id="entry-heading"><span>把名字寄给</span><br><em>冬夜。</em></h1>
+          <p class="intro">把缩写放进圣诞袜。拆开礼物，看你的字母在极光下长成一棵圣诞树。</p>
           <form>
             <label for="initials">名字缩写</label>
             <input id="initials" name="initials" type="text" placeholder="例如 WX" required maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-describedby="entry-hint">
@@ -35,7 +39,7 @@
           </form>
         </section>
         <section class="step step-ready" aria-labelledby="ready-heading" hidden>
-          <h1 id="ready-heading" tabindex="-1"><span>收到一份</span><br><em>冬夜礼物。</em></h1>
+          <h1 id="ready-heading" tabindex="-1"><span>你有一份</span><br><em>雪夜来礼。</em></h1>
           <p class="intro">收件人 <bdi class="recipient"></bdi></p>
           <button class="primary open-gift" type="button">拆开礼盒 <span aria-hidden="true">✦</span></button>
           <button class="quiet reset" type="button">换个名字</button>
@@ -43,8 +47,9 @@
         <section class="step step-revealed" aria-labelledby="reveal-heading" hidden>
           <h1 id="reveal-heading" tabindex="-1"></h1>
           <p class="intro reveal-caption"></p>
-          <div class="signature"><span aria-hidden="true">✧</span> <bdi class="recipient"></bdi> 组成的树</div>
+          <div class="signature"><span aria-hidden="true">✧</span> <bdi class="recipient"></bdi> 的专属圣诞树</div>
           <button class="primary reset" type="button">给另一个名字点灯 <span aria-hidden="true">✦</span></button>
+          <button class="quiet expand-view" type="button">全屏看树</button>
           <button class="quiet replay" type="button">重播拆盒</button>
         </section>
         <p class="visually-hidden" role="status"></p>
