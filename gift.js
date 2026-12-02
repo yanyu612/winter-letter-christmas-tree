@@ -115,6 +115,7 @@
     }
     clearHint();
     style = scene.gift(initials, symbols);
+    stage.style.setProperty("--name-length", String(symbols.length));
     for (const name of document.querySelectorAll(".recipient")) name.textContent = initials;
     formButton.disabled = true;
     input.readOnly = true;

@@ -1070,32 +1070,34 @@ const ChristmasScene = (() => {
       ctx.restore();
     }
 
-    function drawCrowningStar(ctx, center, top, size, style, strength) {
+    function drawCrowningStar(ctx, center, top, size, style, strength, rotation) {
       if (!strength) return;
       ctx.save();
       ctx.globalAlpha = strength;
       const y = top + size * .005;
       glow(ctx, center, y, size * .163, size * .108, style.light, .61);
       glow(ctx, center, y, size * .061, size * .059, style.dust[3], .32);
+      ctx.translate(center, y);
+      ctx.rotate(rotation);
       ctx.lineWidth = 1;
       ctx.strokeStyle = style.ribbon;
       for (let i = 0; i < 12; i++) {
         const angle = i * TAU / 12;
         const r = size * (i % 3 === 0 ? .123 : i % 2 === 0 ? .067 : .047);
-        const endX = center + Math.cos(angle) * r;
-        const endY = y + Math.sin(angle) * r;
-        const diffraction = ctx.createLinearGradient(center, y, endX, endY);
+        const endX = Math.cos(angle) * r;
+        const endY = Math.sin(angle) * r;
+        const diffraction = ctx.createLinearGradient(0, 0, endX, endY);
         diffraction.addColorStop(0, style.dust[3]);
         diffraction.addColorStop(.44, style.ribbon + "b0");
         diffraction.addColorStop(1, style.ribbon + "00");
         ctx.strokeStyle = diffraction;
         ctx.beginPath();
-        ctx.moveTo(center, y);
+        ctx.moveTo(0, 0);
         ctx.lineTo(endX, endY);
         ctx.stroke();
       }
-      star(ctx, center, y, size * .066, style.ribbon, 4);
-      star(ctx, center, y, size * .041, "#fff9ed", 4);
+      star(ctx, 0, 0, size * .066, style.ribbon, 4);
+      star(ctx, 0, 0, size * .041, "#fff9ed", 4);
       ctx.restore();
     }
 
@@ -1161,7 +1163,7 @@ const ChristmasScene = (() => {
       const ascent = smooth((age - .18) / 1.55);
       const starX = center + Math.sin(ascent * Math.PI) * radius * .12;
       drawCrowningStar(ctx, starX, mix(source, top, ascent), size * (.35 + .65 * ascent),
-        style, smooth((age - .18) / .48) * (.94 + .06 * Math.cos(clock * 1.4)));
+        style, smooth((age - .18) / .48) * (.94 + .06 * Math.cos(clock * 1.4)), clock * TAU / 18);
     }
 
     function draw(now) {
