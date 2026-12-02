@@ -14,7 +14,9 @@
   --sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
-[hidden] { display: none !important; }
+[hidden], html[data-gift] [data-maker-only], html[data-gift] .step-entry { display: none !important; }
+.download-note { max-width: 332px; margin: .65rem 0 .25rem; color: var(--muted); font-size: .88rem; }
+.step-ready .quiet { display: inline-block; margin-right: 1em; }
 body {
   margin: 0;
   min-width: 270px;

@@ -1,6 +1,10 @@
 "use strict";
 
 (() => {
+  const packedName = document.documentElement.dataset.gift;
+  // Snapshot the clean, self-contained page before initializing the canvas or form.
+  const giftTemplate = packedName === undefined ? document.documentElement.cloneNode(true) : null;
+  let currentInitials = "";
   const wrapper = document.querySelector(".experience");
   const input = document.querySelector("#initials");
   const hint = document.querySelector("#entry-hint");
@@ -100,35 +104,64 @@
     hint.textContent = "1–8 个字母、数字或汉字";
   }
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (phase !== "entry") return;
-    const initials = input.value.trim().normalize("NFKC").toUpperCase();
+  function parseName(value) {
+    const initials = value.trim().normalize("NFKC").toUpperCase();
     const symbols = segmenter
       ? Array.from(segmenter.segment(initials), ({segment}) => segment)
       : initials.match(/[\p{L}\p{N}]\p{M}*/gu) || [];
-    if (symbols.length < 1 || symbols.length > 8 || !/^(?:[\p{L}\p{N}]\p{M}*)+$/u.test(initials)) {
+    if (symbols.length < 1 || symbols.length > 8 || !/^(?:[\p{L}\p{N}]\p{M}*)+$/u.test(initials)) return null;
+    return {initials, symbols};
+  }
+
+  function prepareGift({initials, symbols}) {
+    currentInitials = initials;
+    style = scene.gift(initials, symbols);
+    stage.style.setProperty("--name-length", String(symbols.length));
+    for (const name of document.querySelectorAll(".recipient")) name.textContent = initials;
+  }
+
+  function showBox() {
+    document.querySelector(".step-entry").hidden = true;
+    ready.hidden = false;
+    hotspot.hidden = false;
+    status.textContent = "";
+    phaseIs("ready");
+    document.querySelector("#ready-heading").focus({preventScroll: true});
+  }
+
+  function downloadGift() {
+    if (!giftTemplate || !currentInitials) return;
+    giftTemplate.dataset.gift = currentInitials;
+    giftTemplate.querySelector("title").textContent = "给 " + currentInitials + " 的圣诞礼物";
+    const file = new Blob(["<!doctype html>\n", giftTemplate.outerHTML], {type: "text/html;charset=utf-8"});
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "给" + currentInitials + "的圣诞礼物.html";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status.textContent = "礼物文件已准备好，可以转发给对方。";
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (phase !== "entry") return;
+    const recipient = parseName(input.value);
+    if (!recipient) {
       input.setAttribute("aria-invalid", "true");
       hint.textContent = "请输入 1–8 个字母、数字或汉字，例如 WX。";
       input.focus();
       return;
     }
     clearHint();
-    style = scene.gift(initials, symbols);
-    stage.style.setProperty("--name-length", String(symbols.length));
-    for (const name of document.querySelectorAll(".recipient")) name.textContent = initials;
+    prepareGift(recipient);
     formButton.disabled = true;
     input.readOnly = true;
     status.textContent = "正在把字卡放进圣诞袜。";
     phaseIs("posting");
-    afterMotion(1260, () => {
-      document.querySelector(".step-entry").hidden = true;
-      ready.hidden = false;
-      hotspot.hidden = false;
-      status.textContent = "";
-      phaseIs("ready");
-      document.querySelector("#ready-heading").focus({preventScroll: true});
-    });
+    afterMotion(1260, showBox);
   });
 
   function openGift() {
@@ -175,6 +208,7 @@
     input.select();
   }
 
+  document.querySelectorAll(".download-gift").forEach(button => button.addEventListener("click", downloadGift));
   input.addEventListener("input", clearHint);
   openButton.addEventListener("click", openGift);
   hotspot.addEventListener("click", openGift);
@@ -183,4 +217,20 @@
   toggle.addEventListener("click", () => setMotion(!paused));
   motionPreference.addEventListener("change", (event) => setMotion(event.matches));
   setMotion(paused);
+  if (packedName !== undefined) {
+    const recipient = parseName(packedName);
+    if (recipient) {
+      document.querySelector("#ready-heading span").textContent = "你有一份";
+      document.querySelector("#ready-heading em").textContent = "圣诞礼物。";
+      openButton.classList.replace("quiet", "primary");
+      openButton.textContent = "拆开礼盒 ✦";
+      prepareGift(recipient);
+      showBox();
+    } else {
+      document.querySelector(".step-entry").hidden = true;
+      hint.textContent = "";
+      status.classList.remove("visually-hidden");
+      status.textContent = "礼物文件里的名字不完整，请让送礼人重新下载一份。";
+    }
+  }
 })();
