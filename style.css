@@ -95,12 +95,16 @@ input[aria-invalid="true"] + .hint { color: #ffbdaa; }
 }
 canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
 .stage-greeting {
-  position: absolute; left: 50%; top: 8.2%; margin: 0; transform: translate(-50%, -50%);
-  color: #d4dbe1; font: 400 min(9.8cqi, 7svh)/1.25 "Great Vibes", "Segoe Script", cursive;
-  white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden;
-  text-shadow: 0 0 15px #adcfdb34;
+  position: absolute; inset: 34% 0 auto; margin: 0; transform: translateY(-50%);
+  display: grid; grid-template-columns: 1fr 1fr; column-gap: min(21cqi, 18svh);
+  align-items: baseline; color: #c2d3df;
+  font: 400 min(8.3cqi, 9svh)/1.3 "Great Vibes", "Segoe Script", cursive;
+  pointer-events: none; opacity: 0; visibility: hidden;
+  text-shadow: 0 0 .32em #b9d9ef58;
 }
-[data-step="revealed"] .stage-greeting { visibility: visible; opacity: .67; transition: opacity 1s ease; }
+.stage-greeting span:first-child { justify-self: end; }
+.stage-greeting span:last-child { justify-self: start; }
+[data-step="revealed"] .stage-greeting { visibility: visible; opacity: .48; transition: opacity 1.4s ease; }
 
 .gift-hotspot { position: absolute; transform: translate(-50%, -50%); border: 0; background: transparent; border-radius: 20%; }
 .gift-hotspot:hover { background: #ffe4bb0c; }
@@ -116,7 +120,7 @@ canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0
   main { display: flex; flex-direction: column; align-items: stretch; gap: 17px; min-height: 0; padding: 14px 0 25px; }
   .stage { height: clamp(294px, 45svh, 450px); }
   [data-step="revealed"] .stage { height: clamp(360px, 59svh, 630px); }
-  .stage-greeting { font-size: min(9.5cqi, 5svh); }
+  .stage-greeting { font-size: min(7.8cqi, 5.8svh); }
   .step::before { display: none; }
   h1 { font-size: clamp(1.8rem, 7.4vw, 2.6rem); }
   h1 br { display: none; }
@@ -153,9 +157,6 @@ canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0
   transform: translateX(-50%); display: flex; gap: .55rem; white-space: nowrap;
 }
 .step-revealed .quiet { display: inline-block; margin-right: 1em; }
-@media (max-width: 590px) {
-  .immersive .stage-greeting { top: 12%; }
-}
 @media (max-height: 460px) and (orientation: landscape) {
   .view-actions { left: auto; right: 14px; transform: none; }
 }

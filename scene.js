@@ -223,7 +223,7 @@ const ChristmasScene = (() => {
       const rise = height * (.16 + .11 * (1 + Math.sin(fold * .68 + phase)) + .045 * random());
       const slant = width * (.009 + .022 * Math.cos(fold));
       const stripe = width * 1.16 / columns * (1.28 + random() * .78);
-      const centerShade = .41 + .59 * Math.min(1, Math.abs(t - .5) * 2.7);
+      const centerShade = .12 + .88 * Math.min(1, Math.abs(t - .5) * 2.7);
       const texture = .28 + (Math.sin(fold * 1.9) + 1) * .16 + random() * .48;
 
       const emission = ctx.createLinearGradient(x, hem - rise, x, hem + height * .022);
@@ -276,9 +276,9 @@ const ChristmasScene = (() => {
     }
     ctx.globalAlpha = 1;
 
-    paintCurtain(ctx, width, height, {base: .34, tilt: .18, phase: 3.04, hue: "#a98cff", fringe: "#6f5acb", strength: .43});
-    paintCurtain(ctx, width, height, {base: .35, tilt: -.19, phase: .83, hue: "#5bf2bd", fringe: "#666ff4", strength: .49});
-    paintCurtain(ctx, width, height, {base: .545, tilt: -.29, phase: 2.34, hue: "#4bdbb8", fringe: "#4f9aee", strength: .23});
+    paintCurtain(ctx, width, height, {base: .22, tilt: .18, phase: 3.04, hue: "#a98cff", fringe: "#6f5acb", strength: .43});
+    paintCurtain(ctx, width, height, {base: .27, tilt: -.19, phase: .83, hue: "#5bf2bd", fringe: "#666ff4", strength: .49});
+    paintCurtain(ctx, width, height, {base: .38, tilt: -.29, phase: 2.34, hue: "#4bdbb8", fringe: "#4f9aee", strength: .23});
 
     // Distant ridges and their treeline ground the aurora over a frozen lake.
     for (let layer = 0; layer < 3; layer++) {
@@ -687,10 +687,15 @@ const ChristmasScene = (() => {
         return stamp.canvas;
       })));
     const gleams = [style.dust[3], ...style.accents].map((color) => {
-      const sprite = surface(68, 68);
-      glow(sprite, 34, 34, 32, 32, color, .52);
-      star(sprite, 34, 34, 23, color);
-      star(sprite, 34, 34, 10, "#fffbe9");
+      const sprite = surface(80, 80);
+      glow(sprite, 40, 40, 38, 38, color, .29);
+      glow(sprite, 40, 40, 36, 3.1, color, .75);
+      glow(sprite, 40, 40, 3, 31, color, .78);
+      glow(sprite, 40, 40, 10, 10, "#fffaf0", .95);
+      sprite.translate(40, 40);
+      sprite.rotate(.22);
+      star(sprite, 0, 0, 29, color);
+      star(sprite, 0, 0, 16, "#fffdfa");
       return sprite.canvas;
     });
     return {needles, body: style.dust.map(glyphSet), accents: style.accents.map(glyphSet), gleams};
@@ -897,7 +902,7 @@ const ChristmasScene = (() => {
       ctx.globalAlpha = 1;
     }
 
-    function drawRibbons(geometry, details, age, rotation, camber) {
+    function drawRibbons(geometry, details, age, rotation, camber, clock) {
       const {style, direction, turns} = details;
       const {radius, size, top} = geometry;
       const reveal = smooth((age - .65) / 1.72);
@@ -919,12 +924,15 @@ const ChristmasScene = (() => {
         ctx.beginPath();
         ctx.moveTo(camber(prevLevel) + Math.cos(prior) * prevSpread, top + prevLevel * size + Math.sin(prior) * prevSpread * .21);
         ctx.lineTo(camber(level) + Math.cos(phase) * spread, y);
+        const current = (.5 + .5 * Math.cos(progress * TAU * 3.3 + clock * 1.62)) ** 8;
+        const front = (depth + 1) * .5;
         ctx.strokeStyle = style.ribbon;
-        ctx.globalAlpha = (.065 + (depth + 1) * .084) * reveal;
+        ctx.globalAlpha = (.045 + front * (.19 + current * .43)) * reveal;
         ctx.lineWidth = 3.8;
         ctx.stroke();
-        ctx.globalAlpha = (.13 + (depth + 1) * .24) * reveal;
-        ctx.lineWidth = .8;
+        ctx.strokeStyle = current > .65 ? "#fffaf3" : style.dust[3];
+        ctx.globalAlpha = (.11 + front * (.57 + current * .32)) * reveal;
+        ctx.lineWidth = .84 + current * .66;
         ctx.stroke();
         if (i % 2 === 0 && depth > -.35) {
           const lamp = size * (.0018 + .0012 * (depth + 1));
@@ -997,11 +1005,11 @@ const ChristmasScene = (() => {
         const x = camber(jewel.level) + Math.cos(angle) * spread;
         const y = top + jewel.level * size + depth * spread * .2;
         const wave = (1 + Math.cos(clock * (1.04 + i % 4 * .13) + jewel.angle * 4.47)) / 2;
-        const twinkle = wave ** 13;
+        const twinkle = wave ** 7;
         const glint = jewel.size * Math.min(1.16, size / 345 + .26);
         const tint = i % letters.gleams.length;
-        ctx.globalAlpha = visible * (.1 + twinkle * .8) * (.77 + depth * .23);
-        const halo = glint * (3.9 + twinkle * 3.5);
+        ctx.globalAlpha = visible * (.11 + twinkle * .89) * (.77 + depth * .23);
+        const halo = glint * (3.5 + twinkle * 4.7);
         ctx.drawImage(letters.gleams[tint], x - halo / 2, y - halo / 2, halo, halo);
         ctx.globalAlpha = visible * (.21 + depth * .22 + twinkle * .45);
         ctx.fillStyle = tint ? style.accents[tint - 1] : style.dust[3];
@@ -1019,6 +1027,10 @@ const ChristmasScene = (() => {
       const count = letters.body[0].length;
       const unit = Math.max(4, Math.min(9.8, size * .016));
       const settled = age >= 2.6;
+      const sweep = clock * 1.72;
+      const glint = letters.gleams[0];
+      const sparkleColor = details.style.dust[3];
+      ctx.fillStyle = sparkleColor;
       ctx.save();
       for (const p of details.boughs) {
         const progress = settled ? 1 : smooth((age - .27 - .52 * (1 - p.level) - p.delay) / 1.48);
@@ -1031,11 +1043,29 @@ const ChristmasScene = (() => {
           + arc * Math.cos(p.phase + progress * 4) * radius * .42;
         const y = mix(source, top + size * p.level + radius * depth * .215, progress) - arc * size * .18;
         const scale = unit * p.size * (.68 + .47 * face) * (.82 + .18 * progress);
-        const shine = .5 + .5 * Math.sin(clock * 1.48 + p.phase);
-        const bright = face > .64 && shine > .93 && p.shade === 2;
-        ctx.globalAlpha = Math.min(1, progress * (.3 + .56 * face + .14 * shine));
+        // A narrow band of light travels up the branches. Nearby letters
+        // catch it together, with a different glint time for each facet.
+        const crest = .5 + .5 * Math.cos(p.level * 18 + side * 2.7 + sweep);
+        const shine = .5 + .5 * Math.sin(clock * 2.05 + p.phase);
+        const reflection = crest ** 5 * shine * Math.max(0, face);
+        const bright = p.shade === 2 && (reflection > .34 || shine > .95);
+        ctx.globalAlpha = Math.min(1, progress * (.32 + .54 * face + .14 * shine + reflection * .24));
         const stamp = letters.needles[bright ? 3 : p.shade][p.symbol % count][p.tilt + 2];
         ctx.drawImage(stamp, x - scale / 2, y - scale / 2, scale, scale);
+        if (p.delay < .07 && face > .3) {
+          // White pinpricks remain between sweeps. A few facets bloom into
+          // diffraction stars, giving the larger flashes a scale reference.
+          const pulse = (.5 + .5 * Math.sin(clock * (1.45 + p.size * .4) + p.phase * 5)) ** 6;
+          const flash = Math.min(1, pulse * .77 + reflection * .8);
+          const pin = Math.max(.65, size * .0026) * (.72 + flash * .9);
+          ctx.globalAlpha = progress * (.33 + flash * .66);
+          ctx.fillRect(x - pin / 2, y - pin / 2, pin, pin);
+          if (flash > .24) {
+            const span = unit * (.62 + flash * (p.phase > 5.8 ? 3.4 : 1.7));
+            ctx.globalAlpha = progress * smooth((flash - .24) / .65);
+            ctx.drawImage(glint, x - span / 2, y - span / 2, span, span);
+          }
+        }
       }
       ctx.restore();
     }
@@ -1122,13 +1152,16 @@ const ChristmasScene = (() => {
       }
       ctx.restore();
 
-      drawRibbons(geometry, details, age, rotation, camber);
+      drawRibbons(geometry, details, age, rotation, camber, clock);
       drawLetterGarland(geometry, details, age, rotation, camber);
       drawPendants(geometry, details, age, clock, rotation, camber, edge);
       drawJewels(geometry, details, age, clock, rotation, camber, edge);
       drawFlyingGlyphs(age, geometry, style, points);
 
-      drawCrowningStar(ctx, center, top, size, style, smooth((age - 1.66) / .67));
+      const ascent = smooth((age - .18) / 1.55);
+      const starX = center + Math.sin(ascent * Math.PI) * radius * .12;
+      drawCrowningStar(ctx, starX, mix(source, top, ascent), size * (.35 + .65 * ascent),
+        style, smooth((age - .18) / .48) * (.94 + .06 * Math.cos(clock * 1.4)));
     }
 
     function draw(now) {
