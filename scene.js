@@ -673,8 +673,7 @@ const ChristmasScene = (() => {
       }
       return sprite.canvas;
     });
-    // At branch scale the strokes must survive downsampling. Reserve the
-    // perforated, stardust finish for the larger foreground monogram.
+    // Solid glyph stamps keep fine branches legible when downsampled.
     const needles = style.dust.map((color) => symbols.map((symbol) =>
       [-2, -1, 0, 1, 2].map((tilt) => {
         const stamp = surface(42, 42);
@@ -894,25 +893,6 @@ const ChristmasScene = (() => {
         ctx.beginPath();
         ctx.ellipse(center, ground, spread, spread * .151, 0, 0, TAU);
         ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    function drawLetterBase(geometry, age, clock) {
-      const rise = smooth((age - 1.21) / 1.01);
-      if (!rise) return;
-      const {center, radius, baseY, size} = geometry;
-      const ground = baseY + size * .051;
-      const count = letters.body[0].length;
-      // The monogram sits in the light reflected by the lowest branches.
-      const glyph = Math.min(size * .13, radius * 1.64 / Math.max(count * .79, 1));
-      const step = glyph * .80;
-      for (let i = 0; i < count; i++) {
-        const offset = i - (count - 1) / 2;
-        const x = center + offset * step;
-        const y = ground + radius * .13 - (offset * step / radius) ** 2 * size * .025;
-        ctx.globalAlpha = rise * (.75 + .14 * Math.sin(clock * .72 + i));
-        ctx.drawImage(letters.body[2][i], x - glyph / 2, y - glyph / 2, glyph, glyph);
       }
       ctx.globalAlpha = 1;
     }
@@ -1146,7 +1126,6 @@ const ChristmasScene = (() => {
       drawLetterGarland(geometry, details, age, rotation, camber);
       drawPendants(geometry, details, age, clock, rotation, camber, edge);
       drawJewels(geometry, details, age, clock, rotation, camber, edge);
-      drawLetterBase(geometry, age, clock);
       drawFlyingGlyphs(age, geometry, style, points);
 
       drawCrowningStar(ctx, center, top, size, style, smooth((age - 1.66) / .67));
